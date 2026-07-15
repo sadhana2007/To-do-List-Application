@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenithTask // Premium Task Manager</title>
+    
+    <!-- Meta tags for SEO & preview -->
+    <meta name="description" content="ZenithTask is a modern, responsive, and elegant task management web application designed to organize daily activities with local persistence.">
+    <meta name="author" content="ZenithTask">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-logo">
+                        <i data-lucide="compass" class="logo-icon"></i>
+                    </div>
+                    <span class="brand-name">ZenithTask</span>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats Summary Card -->
+            <div class="stats-overview-card">
+                <div class="stats-header">
+                    <span class="stats-title">Progress Overview</span>
+                    <span class="stats-percentage" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%"></div>
+                </div>
+                <div class="stats-numbers">
+                    <div class="stat-item">
+                        <span class="stat-count completed-count" id="stat-completed">0</span>
+                        <span class="stat-label">Done</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-count pending-count" id="stat-pending">0</span>
+                        <span class="stat-label">Pending</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links (Status Filters) -->
+            <nav class="nav-menu">
+                <span class="nav-section-title">Views</span>
+                <a href="#" class="nav-link active" data-filter="all">
+                    <i data-lucide="layout-grid"></i>
+                    <span>All Tasks</span>
+                    <span class="badge" id="badge-all">0</span>
+                </a>
+                <a href="#" class="nav-link" data-filter="pending">
+                    <i data-lucide="clock"></i>
+                    <span>Pending</span>
+                    <span class="badge" id="badge-pending">0</span>
+                </a>
+                <a href="#" class="nav-link" data-filter="completed">
+                    <i data-lucide="check-circle-2"></i>
+                    <span>Completed</span>
+                    <span class="badge" id="badge-completed">0</span>
+                </a>
+            </nav>
+
+            <!-- Category Filters -->
+            <div class="categories-section">
+                <span class="nav-section-title">Categories</span>
+                <div class="category-links" id="category-filters-container">
+                    <!-- Categories will be rendered here dynamically -->
+                </div>
+            </div>
+
+            <!-- Footer / Dark Mode Toggle -->
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle Dark Mode">
+                    <i data-lucide="moon" class="theme-icon-dark"></i>
+                    <i data-lucide="sun" class="theme-icon-light"></i>
+                    <span class="theme-toggle-text">Dark Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Action Header -->
+            <header class="top-bar">
+                <div class="search-box">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search tasks by title or details..." aria-label="Search tasks">
+                </div>
+                <div class="actions-group">
+                    <div class="sort-selector">
+                        <i data-lucide="sliders-horizontal" class="sort-icon"></i>
+                        <select id="sort-select" aria-label="Sort Tasks">
+                            <option value="createdAt-desc">Newest First</option>
+                            <option value="createdAt-asc">Oldest First</option>
+                            <option value="dueDate-asc">Due Date (Soonest)</option>
+                            <option value="priority-desc">Priority (High to Low)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-task">
+                        <i data-lucide="plus"></i>
+                        <span>New Task</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Workspace -->
+            <div class="workspace-body">
+                <!-- Filters Bar for Mobile/Tablet (Visible only on smaller displays) -->
+                <div class="mobile-filters-row">
+                    <button class="mobile-filter-btn active" data-filter="all">All</button>
+                    <button class="mobile-filter-btn" data-filter="pending">Pending</button>
+                    <button class="mobile-filter-btn" data-filter="completed">Completed</button>
+                </div>
+
+                <!-- Main Task Grid -->
+                <div class="task-grid" id="task-grid-container">
+                    <!-- Tasks will be rendered dynamically by JavaScript -->
+                </div>
+
+                <!-- Empty State Screen -->
+                <div class="empty-state" id="empty-state-screen" style="display: none;">
+                    <div class="empty-state-visual">
+                        <i data-lucide="clipboard-list"></i>
+                    </div>
+                    <h3 class="empty-state-title">No tasks found</h3>
+                    <p class="empty-state-description">Start your day by organizing your schedule. Create a new task to get started.</p>
+                    <button class="btn btn-primary btn-empty-state" id="btn-empty-state-create">
+                        <i data-lucide="plus"></i>
+                        <span>Create Your First Task</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Task Modal Overlay -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title-text">Create New Task</h2>
+                <button class="modal-close-btn" id="modal-close" aria-label="Close Modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="task-form" novalidate>
+                <input type="hidden" id="task-id">
+                
+                <div class="form-group">
+                    <label for="task-title" class="form-label">Task Title <span class="required-asterisk">*</span></label>
+                    <input type="text" id="task-title" class="form-control" placeholder="What needs to be done?" required maxlength="80">
+                    <span class="validation-message" id="validation-title">Title is required.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-desc" class="form-label">Description</label>
+                    <textarea id="task-desc" class="form-control form-textarea" placeholder="Add additional notes, links or list subtasks..." maxlength="500"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half-width">
+                        <label for="task-category" class="form-label">Category</label>
+                        <select id="task-category" class="form-control">
+                            <option value="Work">💼 Work</option>
+                            <option value="Personal">🏠 Personal</option>
+                            <option value="Shopping">🛒 Shopping</option>
+                            <option value="Health">🌱 Health</option>
+                            <option value="Finance">💳 Finance</option>
+                            <option value="Ideas">💡 Ideas</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group half-width">
+                        <label for="task-priority" class="form-label">Priority</label>
+                        <select id="task-priority" class="form-control">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-due-date" class="form-label">Due Date <span class="required-asterisk">*</span></label>
+                    <input type="date" id="task-due-date" class="form-control" required>
+                    <span class="validation-message" id="validation-due-date">A valid due date is required.</span>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="modal-submit-btn">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
